@@ -16,6 +16,7 @@ first TDT block (`session_start_time`, in the lab's time zone).
 | `intervals/trials` | one row per block of a varying-frequencies session |
 | `general/fiber_photometry` | fiber photometry table, indicators, viruses and injections |
 | `general/optogenetic_experiment_metadata` | stimulation sites, effectors, viruses and injections |
+| `general/hed_schema` | HED schema version and definitions of the HED annotations |
 | `general/devices` | fibers, LEDs, photodetector, filters, dichroic mirror, laser |
 | `general/subject` | subject ID, sex, age, strain, genotype, description |
 
@@ -45,9 +46,26 @@ wavelength, pulse period, number of pulses, stimulation site) it has:
 - `train_duration`: the train duration of the protocol (`250ms`, `1s`, `4s` or `16s`). The recorded duration is
   `stop_time - start_time`.
 - `tdt_block`: the TDT block folder of the train.
+- `HED`: the HED annotation of the train (see below).
 
 TDT does not record single pulses. `pulse_length_in_ms` is the 10 ms pulse width of the protocol. Each row holds one
 train, so `number_trains` is 1 and `intertrain_interval_in_ms` is NaN.
+
+### HED annotations
+
+The `HED` column (ndx-hed) describes each train with [HED](https://www.hedtags.org) tags, so that tools that read HED
+can find and compare the stimulation events across datasets. A train of 1 s at 40 Hz is annotated
+`(Duration/1 s, (Def/Optogenetic-train, Frequency/40 Hz))`, from its protocol duration and pulse frequency.
+`Def/Optogenetic-train` refers to a definition stored in `general/hed_schema` with the HED schema version (8.5.0):
+
+```text
+(Definition/Optogenetic-train, (Experiment-procedure, Experimental-stimulus, Description/Train of 10 ms light pulses
+delivered through an optic fiber to stimulate the opsin-expressing axons of the stimulated input))
+```
+
+The HED standard schema has no optogenetics terms, so the definition is built from standard tags. The schema version
+and the definition are set in the `HED` section of `metadata/general_metadata.yaml`. The conversion validates the
+annotations of each file (`hed_issues` in the conversion summary).
 
 ## Trials
 
