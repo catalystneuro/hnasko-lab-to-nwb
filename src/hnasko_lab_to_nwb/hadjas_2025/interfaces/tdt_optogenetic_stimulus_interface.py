@@ -119,6 +119,31 @@ def get_optogenetic_experiment_metadata(nwbfile: NWBFile, metadata: dict):
     return optogenetic_experiment_metadata
 
 
+def add_hed_lab_metadata(nwbfile: NWBFile, metadata: dict) -> None:
+    """Add the HED schema version and definitions of metadata["HED"] to the NWBFile, if they are not there yet.
+
+    The HedLabMetaData (named "hed_schema" by ndx-hed) states which HED schema the HED columns of the file use, and
+    holds the definitions that their annotations refer to with Def/<name>.
+
+    Parameters
+    ----------
+    nwbfile : NWBFile
+        The in-memory object to add the data to.
+    metadata : dict
+        Metadata dictionary with the "HED" section ("hed_schema_version" and "definitions").
+    """
+    from ndx_hed import HedLabMetaData
+
+    if "hed_schema" in nwbfile.lab_meta_data:
+        return
+    nwbfile.add_lab_meta_data(
+        HedLabMetaData(
+            hed_schema_version=metadata["HED"]["hed_schema_version"],
+            definitions=metadata["HED"]["definitions"],
+        )
+    )
+
+
 class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
     """Write the optogenetic stimulation trains of the TDT blocks of a session as one epochs table.
 
@@ -131,6 +156,7 @@ class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
 
     - the OptogeneticExperimentMetadata in nwbfile.lab_meta_data (viral vectors, injections, effectors and the
       OptogeneticSitesTable), and the optical fiber and excitation source of each site in nwbfile.devices.
+    - the HedLabMetaData in nwbfile.lab_meta_data (HED schema version and definitions, metadata["HED"]).
     - an OptogeneticEpochsTable in nwbfile.intervals, named by metadata["Optogenetics"]["OptogeneticEpochsTable"],
       with one row per train in time order. Besides the ndx-optogenetics columns it has stimulus_frequency,
       train_duration (the protocol duration of the train) and tdt_block (the block folder name). Trains without
@@ -229,8 +255,8 @@ class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
             The in-memory object to add the data to.
         metadata : dict
             Metadata dictionary with the "Optogenetics" section (including "OptogeneticEpochsTable",
-            "power_in_mW", "pulse_length_in_ms" and "excitation_wavelength_in_nm") and the "Devices" and
-            "DeviceModels" registry.
+            "power_in_mW", "pulse_length_in_ms" and "excitation_wavelength_in_nm"), the "HED" section and the
+            "Devices" and "DeviceModels" registry.
         tdt_stimulus_channel_to_frequency : dict
             Pulse frequency in Hz of each stimulation epoc name of the protocol, e.g. {"H10_": 10.0}
             (epoc_name_to_frequency_in_hz of the session config).
@@ -244,6 +270,7 @@ class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
             OptogeneticEpochsTable,
         )
 
+        add_hed_lab_metadata(nwbfile=nwbfile, metadata=metadata)
         # Get or create OptogeneticEpochsTable
         optogenetic_experiment_metadata = get_optogenetic_experiment_metadata(nwbfile=nwbfile, metadata=metadata)
         optogenetic_sites_table = optogenetic_experiment_metadata.optogenetic_sites_table

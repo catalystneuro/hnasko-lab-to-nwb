@@ -106,6 +106,12 @@ Optogenetics:
     description: One row per optogenetic stimulation train, from the onset and offset of the TTL that AnyMaze sent to
       TDT Synapse with each train. TDT does not record single pulses; pulse_length_in_ms is the 10 ms pulse width of
       the protocol. Each row holds one train, so number_trains is 1 and intertrain_interval_in_ms is NaN.
+# HED (Hierarchical Event Descriptors) annotations of the optogenetic epochs table: the HED standard schema version
+# and the definitions that the HED column of the table refers to with Def/<name>.
+HED:
+  hed_schema_version: 8.5.0
+  definitions: (Definition/Optogenetic-train, (Experiment-procedure, Experimental-stimulus, Description/Train of 10 ms
+    light pulses delivered through an optic fiber to stimulate the opsin-expressing axons of the stimulated input))
 # Sentences shared by the cohorts, filled in by hadjas_2025/cohort_metadata.py and removed from the metadata before
 # conversion. Placeholders in braces: {label} is the sensor (e.g. GCaMP6f), {sensor_type} calcium or dopamine,
 # {site} the recording site (e.g. SNc), {location} its full name, {isosbestic} the isosbestic wavelength in nm.
