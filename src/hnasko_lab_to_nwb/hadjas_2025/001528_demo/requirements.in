@@ -2,6 +2,7 @@ dandi
 h5py
 ipython
 matplotlib
+ndx-hed
 numpy
 pandas
 pynwb
