@@ -24,8 +24,9 @@ hadjas-2025 organize "<output folder>" "<dandiset folder>" --dandi-instance dand
 ```
 
 This downloads the dandiset metadata into `<dandiset folder>/001528`, copies the NWB files there with the names DANDI
-expects (`sub-<subject>/sub-<subject>_ses-<session>.nwb`), and copies external video files next to them. The files of
-the output folder are not changed. It then:
+expects (`sub-<subject>/sub-<subject>_ses-<session>.nwb`), and copies external video files next to them. Only the NWB
+files at the top of the output folder are organized; subfolders such as `nwb_stub` (stub conversions) and `raw_only`
+are left out. The files of the output folder are not changed. It then:
 
 - validates the organized files and the dandiset metadata, as `dandi upload` would, and prints the errors;
 - writes `draft_asset_report.csv` next to the dandiset folder, with the status of each draft asset:

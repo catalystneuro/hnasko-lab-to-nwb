@@ -30,6 +30,23 @@ def check_dandi_instance(dandi_instance: str) -> None:
         )
 
 
+def get_nwbfile_paths(nwb_folder_path: Union[str, Path]) -> list[Path]:
+    """Return the NWB files at the top of a folder, sorted, leaving out its subfolders.
+
+    Subfolders of the output folder hold files that must not be uploaded: stub conversions (nwb_stub) and the
+    raw-only and analysed files of the analysis notebooks (raw_only).
+
+    Raises
+    ------
+    FileNotFoundError
+        If the folder has no NWB file at its top.
+    """
+    nwbfile_paths = sorted(Path(nwb_folder_path).glob("*.nwb"))
+    if not nwbfile_paths:
+        raise FileNotFoundError(f"No NWB file at the top of {nwb_folder_path}.")
+    return nwbfile_paths
+
+
 def organize_nwbfiles(
     *,
     nwb_folder_path: Union[str, Path],
@@ -40,7 +57,8 @@ def organize_nwbfiles(
     """Copy the NWB files of a folder into a local dandiset folder, organized as DANDI expects.
 
     The dandiset metadata (dandiset.yaml, no assets) of the draft is downloaded to
-    dandiset_folder_path / dandiset_id, then dandi organize copies the NWB files there. External video files are
+    dandiset_folder_path / dandiset_id, then dandi organize copies the NWB files at the top of nwb_folder_path there
+    (not those of its subfolders, such as the stub conversions in nwb_stub). External video files are
     copied next to the NWB files that link them. File names always have the session
     (sub-<subject>_ses-<session>.nwb), also for a subject with one file in the folder.
 
@@ -89,7 +107,7 @@ def organize_nwbfiles(
             f"Downloading the metadata of {dandiset_url} did not create {dandiset_path}."
         )
     organize(
-        paths=[str(nwb_folder_path)],
+        paths=[str(nwbfile_path) for nwbfile_path in get_nwbfile_paths(nwb_folder_path)],
         dandiset_path=str(dandiset_path),
         update_external_file_paths=True,
         files_mode=FileOperationMode.COPY,
