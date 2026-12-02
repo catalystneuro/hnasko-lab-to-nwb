@@ -36,6 +36,11 @@ This page lists its findings and the errors of the conversion, with what to do. 
 - A session is not converted again: `convert` skips sessions whose NWB file exists. Add `--overwrite`.
 - `herd_references` is 0 in the conversion summary: the ontology terms were not written. Check that every location
   string has an entry in `external_resources_metadata.yaml` (see [Metadata](metadata.md#ontology-terms)).
+- `hed_issues` is above 0 in the conversion summary: a HED annotation of the optogenetic epochs table does not
+  validate against the HED schema of the file. Check the HED section of `general_metadata.yaml` (schema version and
+  the Optogenetic-train definition) and `get_train_hed_annotation` in the optogenetic stimulus interface.
+- `hed_issues` is -1: the file has no HED schema, so its HED annotations were not written. Files converted before
+  the HED annotations were added show -1; convert them again with `--overwrite`.
 - NWB Inspector messages: the report of each file is in `inspector_reports/`. `CRITICAL` and `ERROR` messages must be
   fixed before uploading; `BEST_PRACTICE_SUGGESTION` messages can be reviewed case by case.
 

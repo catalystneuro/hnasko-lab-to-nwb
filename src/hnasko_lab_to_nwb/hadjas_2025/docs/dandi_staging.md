@@ -12,8 +12,8 @@ The dandiset ID defaults to `001528` (`--dandiset-id` to change it, for example 
 
 Before staging, check in the output folder:
 
-- `conversion_summary.csv`: every session `converted`, no `CRITICAL` or `ERROR` inspector messages, and
-  `herd_references` above 0.
+- `conversion_summary.csv`: every session `converted`, no `CRITICAL` or `ERROR` inspector messages,
+  `herd_references` above 0, and `hed_issues` 0.
 - `inspector_reports/`: the NWB Inspector report of each file.
 - A few files opened with PyNWB or Neurosift (see [NWB file structure](nwb_file_structure.md)).
 

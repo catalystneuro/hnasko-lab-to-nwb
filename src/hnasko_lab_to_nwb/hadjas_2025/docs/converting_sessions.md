@@ -46,7 +46,8 @@ A session that fails does not stop the others. For each session the command:
 - writes the NWB file to the output folder,
 - runs NWB Inspector on it and saves the report to `inspector_reports/<file name>.txt`,
 - updates `conversion_summary.csv`: the status of the session (`converted` or `failed`), the error if it failed, the
-  number of inspector messages per importance level, and the number of ontology references in the file.
+  number of inspector messages per importance level, the number of ontology references in the file, and the number
+  of HED validation issues of its HED annotations.
 
 The full log, with the traceback of each failure, is appended to `convert_all_sessions.log`.
 

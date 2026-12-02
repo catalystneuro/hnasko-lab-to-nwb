@@ -94,7 +94,7 @@ def inspect(args: argparse.Namespace) -> int:
     from hnasko_lab_to_nwb.hadjas_2025.inspection import IMPORTANCE_LEVELS, inspect_output_folder
 
     summary = inspect_output_folder(args.output_dir_path)
-    print(summary[["nwbfile_name", *IMPORTANCE_LEVELS, "herd_references"]].to_string(index=False))
+    print(summary[["nwbfile_name", *IMPORTANCE_LEVELS, "herd_references", "hed_issues"]].to_string(index=False))
     return 0
 
 
