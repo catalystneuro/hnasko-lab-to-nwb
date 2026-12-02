@@ -1,0 +1,168 @@
+# Metadata shared by all Hadjas 2025 cohorts. The metadata of each cohort (hadjas_2025/cohort_metadata.py) adds to
+# or overrides these values; the devices that differ between recording rigs are in the rigs section of
+# session_config.yaml.
+NWBFile:
+  related_publications: ['doi:10.1101/2025.06.03.657460']  # Hadjas et al. 2025, bioRxiv preprint
+  institution: UC San Diego School of Medicine
+  lab: Hnasko
+  experimenter: ['Hadjas, Lotfi', 'Hollon, Nick']
+Subject:
+  species: Mus musculus
+  age: P6W/  # older than 6 weeks at surgery (ISO 8601 interval with no upper bound)
+  strain: C57BL/6J
+DeviceModels:
+  excitation_source_model_calcium:
+    type: ExcitationSourceModel
+    name: excitation_source_model_calcium
+    source_type: LED
+    excitation_mode: one-photon
+    wavelength_range_in_nm: [460.0, 490.0]
+  excitation_source_model_isosbestic:
+    type: ExcitationSourceModel
+    name: excitation_source_model_isosbestic
+    source_type: LED
+    excitation_mode: one-photon
+  photodetector_model:
+    type: PhotodetectorModel
+    name: photodetector_model
+    detector_type: photodiode
+  emission_filter_model:
+    type: BandOpticalFilterModel
+    name: emission_filter_model
+    description: Part of the 5-port fluorescence mini cube (Doric Lenses) that filters and combines the excitation light and separates
+      the emitted fluorescence.
+    manufacturer: Doric Lenses
+    filter_type: Bandpass
+    center_wavelength_in_nm: 520.0
+    bandwidth_in_nm: 40.0
+  excitation_filter_model:
+    type: BandOpticalFilterModel
+    name: excitation_filter_model
+    description: Part of the 5-port fluorescence mini cube (Doric Lenses) that filters and combines the excitation light and separates
+      the emitted fluorescence.
+    manufacturer: Doric Lenses
+    filter_type: Bandpass
+    center_wavelength_in_nm: 445.0
+    bandwidth_in_nm: 90.0
+  dichroic_mirror_model:
+    type: DichroicMirrorModel
+    name: dichroic_mirror_model
+    description: Part of the 5-port fluorescence mini cube (Doric Lenses) that filters and combines the excitation light and separates
+      the emitted fluorescence.
+    manufacturer: Doric Lenses
+  optogenetic_excitation_source_model:
+    type: ExcitationSourceModel
+    name: optogenetic_excitation_source_model
+    description: 635 nm red laser used for optogenetic stimulation.
+    manufacturer: Shanghai Laser
+    model_number: RLM635TA-150FC
+    source_type: laser
+    excitation_mode: one-photon
+Devices:
+  excitation_source_calcium_signal:
+    type: ExcitationSource
+    name: excitation_source_calcium_signal
+    device_model_metadata_key: excitation_source_model_calcium
+  excitation_source_isosbestic_control:
+    type: ExcitationSource
+    name: excitation_source_isosbestic_control
+    device_model_metadata_key: excitation_source_model_isosbestic
+  photodetector:
+    type: Photodetector
+    name: photodetector
+    description: Photodetector that records the fluorescence collected by the fiber (raw Fi1r signal).
+    device_model_metadata_key: photodetector_model
+  emission_filter:
+    type: BandOpticalFilter
+    name: emission_filter
+    description: Emission filter of the fluorescence mini cube.
+    device_model_metadata_key: emission_filter_model
+  excitation_filter:
+    type: BandOpticalFilter
+    name: excitation_filter
+    description: Excitation filter of the fluorescence mini cube.
+    device_model_metadata_key: excitation_filter_model
+  dichroic_mirror:
+    type: DichroicMirror
+    name: dichroic_mirror
+    description: Dichroic mirror of the fluorescence mini cube.
+    device_model_metadata_key: dichroic_mirror_model
+  optogenetic_excitation_source:
+    type: ExcitationSource
+    name: optogenetic_excitation_source
+    description: Red laser that delivered the optogenetic stimulation trains.
+    device_model_metadata_key: optogenetic_excitation_source_model
+Optogenetics:
+  stimulation_software: TDT Synapse
+  excitation_wavelength_in_nm: 635.0
+  power_in_mW: 5.0
+  pulse_length_in_ms: 10.0
+  OptogeneticSitesTable:
+    name: optogenetic_sites_table
+    description: Information about each optogenetic site, including the excitation source, the optical fiber that
+      delivered the light to the input's terminals in SN, and the targeted effector.
+  OptogeneticEpochsTable:
+    name: optogenetic_epochs_table
+    description: One row per optogenetic stimulation train, from the onset and offset of the TTL that AnyMaze sent to
+      TDT Synapse with each train. TDT does not record single pulses; pulse_length_in_ms is the 10 ms pulse width of
+      the protocol. Each row holds one train, so number_trains is 1 and intertrain_interval_in_ms is NaN.
+# HED (Hierarchical Event Descriptors) annotations of the optogenetic epochs table: the HED standard schema version
+# and the definitions that the HED column of the table refers to with Def/<name>.
+HED:
+  hed_schema_version: 8.5.0
+  definitions: (Definition/Optogenetic-train, (Experiment-procedure, Experimental-stimulus, Description/Train of 10 ms
+    light pulses delivered through an optic fiber to stimulate the opsin-expressing axons of the stimulated input))
+# Sentences shared by the cohorts, filled in by hadjas_2025/cohort_metadata.py and removed from the metadata before
+# conversion. Placeholders in braces: {label} is the sensor (e.g. GCaMP6f), {sensor_type} calcium or dopamine,
+# {site} the recording site (e.g. SNc), {location} its full name, {isosbestic} the isosbestic wavelength in nm.
+TextTemplates:
+  # Fiber photometry, one per recording site
+  excitation_source_model_calcium: excitation source for the {label} sensor's fluorescence signal.
+  excitation_source_model_isosbestic: excitation source for the {label} sensor's isosbestic control.
+  excitation_source_calcium_signal: excitation source for the {label} sensor's fluorescence signal (465nm).
+  excitation_source_isosbestic_control: excitation source for the {label} sensor's isosbestic control ({isosbestic}nm).
+  optical_fiber: Chronically implanted optic fiber.
+  fiber_photometry_injection: Viral injection of {label} in {site}.
+  indicator: '{label} {sensor_type} sensor in {target}.'
+  raw_signal: Raw photodetector signal of the {location} fiber (TDT Fi1r store). It carries the {label}
+    fluorescence excited by the 465 nm and {isosbestic} nm LEDs, each modulated at its own frequency (see the
+    excitation sources); the processed series in the ophys module are demodulated from it.
+  demodulated_calcium_signal: '{label} fluorescence in the {location} excited at 465 nm (the sensor), computed by the
+    lab with custom MATLAB code, which demodulated it from the raw signal and lowpass filtered at 6 Hz with a
+    zero-phase filter, at the sampling rate of the raw signal.'
+  demodulated_isosbestic_control: '{label} fluorescence in the {location} excited at {isosbestic} nm (the isosbestic
+    control), computed by the lab with custom MATLAB code, which demodulated it from the raw signal and lowpass
+    filtered at 6 Hz with a zero-phase filter, at the sampling rate of the raw signal.'
+  downsampled_calcium_signal: '{label} fluorescence in the {location} excited at 465 nm (the sensor), computed by the
+    lab with custom MATLAB code, which demodulated it, lowpass filtered it at 6 Hz with a zero-phase filter and
+    downsampled to 100 Hz.'
+  downsampled_isosbestic_control: '{label} fluorescence in the {location} excited at {isosbestic} nm (the isosbestic
+    control), computed by the lab with custom MATLAB code, which demodulated it, lowpass filtered it at 6 Hz with a
+    zero-phase filter and downsampled to 100 Hz.'
+  deltaF_over_F: dF/F of the {label} signal in the {location}, in percent, computed by the lab with custom MATLAB
+    code. A biexponential curve was fit to the 100 Hz isosbestic signal and scaled to the 100 Hz 465 nm signal by
+    robust linear regression; dF/F = 100 * (465 nm signal - scaled fit) / scaled fit.
+  raw_signal_region: The region of the FiberPhotometryTable corresponding to the raw signal of {site}.
+  calcium_signal_region: The region of the FiberPhotometryTable corresponding to the calcium signal of {site}.
+  isosbestic_control_region: The region of the FiberPhotometryTable corresponding to the isosbestic control of {site}.
+  deltaF_over_F_region: The region of the FiberPhotometryTable corresponding to the deltaF/F signal of {site}.
+  # Optogenetics, one per stimulated input
+  chrimsonr_injection: Viral injection into the {name}. The injected volume was 150 to 200 nl across mice;
+    volume_in_uL is the upper bound.
+  chrimsonr_effector: ChrimsonR opsin used for optogenetic stimulation injected into the {input}.
+  # Free text of the cohorts
+  subject_housing: All mouse experiments were performed in accordance with protocols approved by UCSD Institutional
+    Animal Care and Use Committee. Male and female mice were bred at UCSD and group-housed on a 12-hour light/dark
+    cycle, with food and water ad libitum.
+  subject_genotype: Mice were {genotype}.
+  surgery_anesthesia: Mice > 6 weeks old were anesthetized with isoflurane (4% for induction and 1-2% for
+    maintenance), and provided with pre- and post-surgical analgesic carprofen (5 mg/kg i.p).
+  surgery_chrimsonr: For optogenetic stimulation, 150-200 nl of AAV5-Syn-FLEX-ChrimsonR-tdTomato (4 - 8.5e12 vg/ml,
+    Addgene 62723) was injected in {inputs}.
+  stimulation_trains: Freely moving mice in a plastic tub received trains of 635 nm laser pulses delivered to the
+    input's terminals in SN while fluorescence was recorded.
+  protocols: Each session follows one of two protocols, varying train durations or varying pulse frequencies,
+    described in the session description.
+  patch_cord: Excitation light was delivered, and fluorescence collected, through a 400 um core, 0.57 NA
+    low-autofluorescence patch cord coupled to a pigtailed rotary joint (Doric Lenses). The LED excitation power was
+    below 0.2 mW.
