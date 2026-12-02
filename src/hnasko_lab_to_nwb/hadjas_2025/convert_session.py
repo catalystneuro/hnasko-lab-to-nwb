@@ -245,13 +245,13 @@ def normalize_hemisphere(hemisphere) -> str:
 def update_coordinates_for_left_hemisphere(metadata: dict) -> dict:
     """Move the coordinates of the metadata to the left hemisphere, for subjects implanted on the left.
 
-    The metadata files give right-hemisphere coordinates. Every positive "ml_in_mm" or "insertion_position_ml_in_mm"
+    The cohort metadata gives right-hemisphere coordinates. Every positive "ml_in_mm" or "insertion_position_ml_in_mm"
     value is made negative, and every "hemisphere" value "right" becomes "left", at any depth.
 
     Parameters
     ----------
     metadata : dict
-        The metadata dictionary to update (typically loaded from the YAML files).
+        The metadata dictionary to update (typically from load_cohort_metadata).
 
     Returns
     -------

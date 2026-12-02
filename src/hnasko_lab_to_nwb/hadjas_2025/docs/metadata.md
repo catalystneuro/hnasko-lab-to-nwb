@@ -12,8 +12,8 @@ sites) is built from YAML files in `src/hnasko_lab_to_nwb/hadjas_2025/metadata/`
 | `metadata/general_metadata.yaml` | institution, lab, experimenters, related publication; species, age and strain shared by all mice; photometry and laser devices and optogenetics values shared by all cohorts; the sentences shared by the cohorts (`TextTemplates`) |
 | `cohort_metadata.py` | one function per cohort: experiment description, surgery, mouse lines, fibers, viruses, recording sites and stimulated inputs; builders that fill in the fiber photometry table and series of each recording site and the optogenetics entries of each input |
 | `metadata/external_resources_metadata.yaml` | ontology terms (see below) |
-| `session_config.yaml` | cohorts, protocols, rigs and the devices that differ between them, LED modulation, data streams and per-subject exceptions |
-| `dandiset_description.md` | name and description of DANDI:001528 |
+| `metadata/session_config.yaml` | cohorts, protocols, rigs and the devices that differ between them, LED modulation, data streams and per-subject exceptions |
+| `metadata/dandiset_description.md` | name and description of DANDI:001528 |
 
 ## How a session's metadata is built
 

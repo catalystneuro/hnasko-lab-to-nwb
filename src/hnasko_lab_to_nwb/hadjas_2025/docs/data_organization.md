@@ -39,7 +39,7 @@ expects, so that new recordings can be added and converted without changing the 
 
 - `Input` is the name of the input folder under the cohort folder.
 - `Recording Site` keys the fiber and the series of the subject (for example `DLS` or `TS`).
-- `Hemisphere` is `Left`, `Right`, `L` or `R`. The metadata files give right-hemisphere coordinates; they are
+- `Hemisphere` is `Left`, `Right`, `L` or `R`. The cohort metadata gives right-hemisphere coordinates; they are
   mirrored for subjects implanted on the left.
 
 A subject is converted when its tab, input and blocks are found. The data check lists the blocks of the share that
@@ -48,7 +48,8 @@ no row of the sheet converts ("unconverted block"), for example a new subject no
 ## Cohorts
 
 Each cohort is an entry of `cohorts` in `src/hnasko_lab_to_nwb/hadjas_2025/metadata/session_config.yaml` and has a
-metadata file named after it (see [Metadata](metadata.md)).
+function that builds its metadata in `src/hnasko_lab_to_nwb/hadjas_2025/cohort_metadata.py` (see
+[Metadata](metadata.md)).
 
 | Cohort | Data folder | Inputs | Sheet tab | Recorded |
 |---|---|---|---|---|
