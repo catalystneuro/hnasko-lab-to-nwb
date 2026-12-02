@@ -9,7 +9,11 @@ from pydantic import DirectoryPath, validate_call
 from pynwb.file import NWBFile
 
 from hnasko_lab_to_nwb.hadjas_2025.utils.tdt_blocks import read_tdt_epocs, read_tdt_start_timestamp
-from hnasko_lab_to_nwb.hadjas_2025.utils.train_durations import count_pulses, label_train_duration
+from hnasko_lab_to_nwb.hadjas_2025.utils.train_durations import (
+    TRAIN_DURATION_LABEL_TO_S,
+    count_pulses,
+    label_train_duration,
+)
 from neuroconv.basetemporalalignmentinterface import BaseDataInterface
 from neuroconv.tools.nwb_helpers import _add_device_to_nwbfile
 from neuroconv.utils import DeepDict
@@ -119,6 +123,28 @@ def get_optogenetic_experiment_metadata(nwbfile: NWBFile, metadata: dict):
     return optogenetic_experiment_metadata
 
 
+def get_train_hed_annotation(train_duration: str, stimulus_frequency: float) -> str:
+    """Get the HED annotation of a stimulation train, e.g. "(Duration/1 s, (Def/Optogenetic-train, Frequency/40 Hz))".
+
+    The train is the Optogenetic-train definition of the HED section of the metadata, with its pulse frequency.
+    Duration is a temporal tag, so it is grouped with the train it times.
+
+    Parameters
+    ----------
+    train_duration : str
+        The protocol duration of the train, as given by label_train_duration (e.g. "250ms").
+    stimulus_frequency : float
+        The pulse frequency of the train, in Hz.
+
+    Returns
+    -------
+    str
+        The HED annotation of the train.
+    """
+    duration_in_s = TRAIN_DURATION_LABEL_TO_S[train_duration]
+    return f"(Duration/{duration_in_s:g} s, (Def/Optogenetic-train, Frequency/{stimulus_frequency:g} Hz))"
+
+
 def add_hed_lab_metadata(nwbfile: NWBFile, metadata: dict) -> None:
     """Add the HED schema version and definitions of metadata["HED"] to the NWBFile, if they are not there yet.
 
@@ -159,8 +185,9 @@ class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
     - the HedLabMetaData in nwbfile.lab_meta_data (HED schema version and definitions, metadata["HED"]).
     - an OptogeneticEpochsTable in nwbfile.intervals, named by metadata["Optogenetics"]["OptogeneticEpochsTable"],
       with one row per train in time order. Besides the ndx-optogenetics columns it has stimulus_frequency,
-      train_duration (the protocol duration of the train) and tdt_block (the block folder name). Trains without
-      an offset, of zero length or of a duration that is not the protocol's are left out and logged.
+      train_duration (the protocol duration of the train), tdt_block (the block folder name) and HED (the HED
+      annotation of the train, see get_train_hed_annotation). Trains without an offset, of zero length or of a
+      duration that is not the protocol's are left out and logged.
     """
 
     keywords = ("processed optogenetic stimulus",)
@@ -266,6 +293,7 @@ class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
         ValueError
             If none of the epoc names is in the TDT blocks.
         """
+        from ndx_hed import HedTags
         from ndx_optogenetics import (
             OptogeneticEpochsTable,
         )
@@ -286,6 +314,12 @@ class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
             "stop_time - start_time.",
         )
         opto_epochs_table.add_column(name="tdt_block", description="Name of the TDT block folder of the train.")
+        opto_epochs_table.add_column(
+            name="HED",
+            description="HED annotation of the train: its protocol duration and pulse frequency, with "
+            "Def/Optogenetic-train defined in the HedLabMetaData of the file (hed_schema).",
+            col_cls=HedTags,
+        )
         # Populate
         tdt_events = self.get_events()
         if not set(tdt_stimulus_channel_to_frequency) & set(tdt_events):
@@ -327,6 +361,7 @@ class Hadjas2025TDTOptogeneticStimulusInterface(BaseDataInterface):
                 stimulus_frequency=stimulus_frequency,
                 train_duration=train_duration,
                 tdt_block=str(block_name),
+                HED=get_train_hed_annotation(train_duration, stimulus_frequency),
                 stimulation_on=True,
                 pulse_length_in_ms=metadata["Optogenetics"]["pulse_length_in_ms"],
                 period_in_ms=(1 / stimulus_frequency) * 1000,
